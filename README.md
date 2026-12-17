@@ -3,7 +3,10 @@
 (c) 2026 I/O Code. This document is licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Version of this coding style: `1.0.0`.
+The changelog adheres to
+[Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
+
+Version of this coding style: `1.1.0`.
 
 ## 1. Rationale behind this entire coding style
 
@@ -52,10 +55,11 @@ The rationale is that you better do it or else Linus will come after you.
 - For types (including `class`es, `struct`s, `enum`s, `union`s, etc.),
   functions, variables, enumerators, and `namespace`s, `snake_case` should be
   used.
-- For macros (including macro functions), `SCREAMING_SNAKE_CASE` should be used,
-  with an appropriate prefix to disambiguate it (such as `MYPROJECT_MACRO`),
-  since there are no macro namespaces. However, this prefix is optional for
-  source files because their contents are private, not public like headers.
+- For macros (including macro functions and macro parameters),
+  `SCREAMING_SNAKE_CASE` should be used, with an appropriate prefix to
+  disambiguate it (such as `MYPROJECT_MACRO`), since there are no macro
+  namespaces. However, this prefix is optional for source files because their
+  contents are private, not public like headers.
 
 For short names, some `flatcase` is reasonable, even for public identifiers
 (especially namespaces). For example, naming a namespace `myproject` or `myproj`
@@ -74,6 +78,8 @@ VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL my_vkGetInstanceProcAddr(
 It's okay to cut corners and make things short when naming variables, although
 less so for type names. Never upset Linus by writing things like
 `int loop_counter;` instead of just `int i;`. You need to be a real programmer.
+
+Use `_` as the name of implementation detail namespaces.
 
 ### 3.1. Rationale for `snake_case` types, functions, variables, et cetera
 
@@ -148,6 +154,11 @@ namespace.
 
 Because macros are confusing! To avoid this confusion, they should stand out. Of
 course ideally you shouldn't have macros, but sometimes you might need them.
+
+### 3.4. Rationale for `_` detail namespaces
+
+Because it's the shortest name possible and it isn't a reserved identifier (if
+it's not in global scope).
 
 ## 4. Indentation
 
@@ -225,10 +236,11 @@ namespace quxqux {
 
 ### 4.1. Rationale for 8-wide tabs
 
-Do it or else Linus will get you (again). Well technically Linus would probably
-get *me* for using C++ in the first place, but I'll cheerfully ignore that. I
-mean this coding style applies to C too so if you want to be hardcore, you can
-still follow this coding style.
+Do it or else
+[Linus will get you](https://docs.kernel.org/process/coding-style.html#indentation)
+(again). Well technically Linus would probably get *me* for using C++ in the
+first place, but I'll cheerfully ignore that. I mean this coding style applies
+to C too so if you want to be hardcore, you can still follow this coding style.
 
 ### 4.2. Rationale for outdented labels, case labels, and access modifiers
 
@@ -614,6 +626,9 @@ if (foobar == 123 ||
 }
 ```
 
+because in the latter code snippet, there isn't a clear distinction between
+`bazqux == 500` and `lalala = 37;`.
+
 ### 7.2. Rationale for that particular function parameter breaking style
 
 Here's the problem. If I have something like:
@@ -751,7 +766,8 @@ for (int i{}; i < 10; ++i) {
 ## 9. Classes
 
 You should (but don't strictly have to) put `this->` before all class member
-accesses.
+accesses. You should also always use the `class` keyword and not `struct`.
+Always use `class` and not `typename` for template parameters as well.
 
 ```cpp
 // Encouraged:
@@ -781,6 +797,12 @@ public:
                 foo();
         }
 };
+
+// Good:
+class a {};
+
+// Bad:
+struct a {};
 ```
 
 You should (but again, not strictly) add a `_` before private class members, and
@@ -812,7 +834,11 @@ public:
 };
 ```
 
-### 9.1. Rationale for the `_` prefix and getters and vars. having the same name
+### 9.1. Rationale for always using `class`
+
+`consistency`.
+
+### 9.2. Rationale for the `_` prefix and getters and vars. having the same name
 
 Because `someobj.xyz()` is shorter than `someobj.get_xyz()`. A `_` prefix is
 used instead of `m_` for private class members because again, `_` is shorter.
@@ -855,6 +881,9 @@ void foo() {
 }
 ```
 
+Avoid explicitly using `new` and `delete` because `C++ Core`...
+[you get the point](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines).
+
 You should put `const`, `volatile`, and `restrict` after the type name and not
 before. I used to put `const` before the type and not after, but now I've
 changed my mind.
@@ -863,6 +892,8 @@ changed my mind.
 // Right:
 int const x{42};
 ```
+
+Use `\` and not `@` for Doxygen commands.
 
 ### 10.1. Rationale for putting `const`, `volatile`, etc. on the right side
 
@@ -887,6 +918,10 @@ right-to-left anyway so might as well make it `consistently` right-to-left.
 And of course, for `consistency`, this east `const` style applies to regular
 variables like `int const x{42};` as well.
 
+### 10.2. Rationale for `\` Doxygen commands
+
+Because it looks cleaner than `@`.
+
 ## 11. Versioning
 
 Your code should be versioned using the
@@ -894,9 +929,12 @@ Your code should be versioned using the
 libraries, it's more murky since there isn't really an "API" (maybe command line
 interface? just general features?), so the rules are looser for applications.
 
-### 11.1. Rationale for using SemVer
+You should also use [Keep a Changelog](https://keepachangelog.com/) for
+changelogs.
 
-You should. It's a standard versioning system and it's logical.
+### 11.1. Rationale for using SemVer and Keep a Changelog
+
+You should. If you're lazy then use [ZeroVer](https://0ver.org/).
 
 ## 12. `.cmake-format` file for this coding style
 
@@ -980,5 +1018,17 @@ WrapNamespaceBodyWithEmptyLines: Never
 ...
 ```
 
-As for the reason why I chose tabs in the first place, it's because of the
-semantic purity of tabs. One tab equals one indent. It was too good to let down.
+[](_) **Tabs v. Spaces**
+
+Ah, tabs versus spaces. The holy war of programming. As for the reason why I
+chose tabs in the first place, it's because of the semantic `purity` of tabs.
+One tab equals one indent. It was too good to let down.
+
+I didn't use variable-width tabs because they would conflict with line length
+limits. The same code could look fine to someone using 2-wide tabs but look long
+to someone else using 4-wide or 8-wide tabs. I chose 8-column fixed-width tabs
+because that felt the most conventional (and also Linus).
+
+The line length limit is there so that you have a line to break code at. It is
+80 columns because Linus. Spaces are not used for alignment because I don't like
+the idea of mixing tabs and spaces.
